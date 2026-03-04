@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx-server
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d
+      - ./bulletin:/var/www/bulletin
+      - ./hrm:/var/www/hrm
+    depends_on:
+      - php
+    networks:
+      - lemp-network
+
+  php:
+    image: php:8.2-fpm
+    container_name: php-fpm
+    volumes:
+      - ./bulletin:/var/www/bulletin
+      - ./hrm:/var/www/hrm
+    networks:
+      - lemp-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: labdb
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - lemp-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+      MYSQL_ROOT_PASSWORD: root123
+    depends_on:
+      - mysql
+    networks:
+      - lemp-network
+
+volumes:
+  mysql-data:
+
+networks:
+  lemp-network:
